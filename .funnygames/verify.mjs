@@ -14,6 +14,9 @@ const { checkDungeonScoundrel } = await import(
 const { chromiumLaunchOptions } = await import(
   pathToFileURL(path.join(infra, "tools/game-checks.mjs"))
 );
+const { observeAssetRequests } = await import(
+  pathToFileURL(path.join(infra, "tools/asset-idle.mjs"))
+);
 const output = path.resolve(import.meta.dirname, "../dist");
 const prefixes = ["a", "b"].map(
   (sha) => `/releases/${sha.repeat(40)}-12345-1/`,
@@ -74,6 +77,7 @@ try {
     viewport: { width: 1280, height: 720 },
   });
   const page = await context.newPage();
+  const waitForAssets = observeAssetRequests(page);
   page.on("pageerror", (error) => failures.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") failures.push(message.text());
@@ -97,7 +101,7 @@ try {
       .frames()
       .find((candidate) => candidate.url().startsWith(origin + "/releases/"));
   };
-  await checkDungeonScoundrel({ page, frame, child, context });
+  await checkDungeonScoundrel({ page, frame, child, context, waitForAssets });
   const game = await child();
   // Focused regression: invoke the existing victory boundary after real play.
   // This is separate from the actual gameplay assertions above.
@@ -118,6 +122,7 @@ try {
     stats: localStorage.getItem("scoundrel_lifetime_stats"),
     intro: localStorage.getItem("dungeon_scoundrel_adventure_intro_seen"),
   }));
+  await waitForAssets({ timeoutMs: 30000 });
   await game.goto(origin + prefixes[1] + "index.html");
   await frame.locator("#btnStartClassic").waitFor();
   assert.deepEqual(
