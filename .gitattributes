@@ -1,0 +1,2 @@
+# Preserve vendored license bytes, including upstream trailing spaces.
+.funnygames/fonts/*-OFL.txt -whitespace

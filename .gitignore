@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 yarn.lock
 
 # Build outputs
@@ -55,7 +54,6 @@ node_modules/
 public/workbox-*.js
 
 # Package lock
-package-lock.json
 
 # Backups and archives (não subir para o repo)
 archive/
