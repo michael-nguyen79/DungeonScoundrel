@@ -56,6 +56,7 @@ jobs:
           mkdir -p .release
           node .platform/tools/release.mjs package .funnygames/game.json .release/bundle
           node .platform/tools/smoke-build.mjs .release/bundle
+          node .funnygames/readiness-regression.mjs .platform
         env:
           GAME_RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           GAME_SOURCE_REVISION: ${{ github.sha }}
